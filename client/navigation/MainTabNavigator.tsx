@@ -3,12 +3,18 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Feather } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { Platform, StyleSheet } from "react-native";
+
 import HomeStackNavigator from "@/navigation/HomeStackNavigator";
+import ApplicationsStackNavigator from "@/navigation/ApplicationsStackNavigator";
+import ClientJobsStackNavigator from "@/navigation/ClientJobsStackNavigator";
 import ProfileStackNavigator from "@/navigation/ProfileStackNavigator";
 import { useTheme } from "@/hooks/useTheme";
+import { useAuth } from "@/contexts/AuthContext";
 
 export type MainTabParamList = {
   HomeTab: undefined;
+  ApplicationsTab: undefined;
+  JobsTab: undefined;
   ProfileTab: undefined;
 };
 
@@ -16,12 +22,15 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export default function MainTabNavigator() {
   const { theme, isDark } = useTheme();
+  const { user } = useAuth();
+
+  const isProvider = user?.userType === "provider";
 
   return (
     <Tab.Navigator
-      initialRouteName="HomeTab"
+      initialRouteName={isProvider ? "HomeTab" : "JobsTab"}
       screenOptions={{
-        tabBarActiveTintColor: theme.tabIconSelected,
+        tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.tabIconDefault,
         tabBarStyle: {
           position: "absolute",
@@ -43,26 +52,63 @@ export default function MainTabNavigator() {
         headerShown: false,
       }}
     >
-      <Tab.Screen
-        name="HomeTab"
-        component={HomeStackNavigator}
-        options={{
-          title: "Home",
-          tabBarIcon: ({ color, size }) => (
-            <Feather name="home" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="ProfileTab"
-        component={ProfileStackNavigator}
-        options={{
-          title: "Profile",
-          tabBarIcon: ({ color, size }) => (
-            <Feather name="user" size={size} color={color} />
-          ),
-        }}
-      />
+      {isProvider ? (
+        <>
+          <Tab.Screen
+            name="HomeTab"
+            component={HomeStackNavigator}
+            options={{
+              title: "Início",
+              tabBarIcon: ({ color, size }) => (
+                <Feather name="home" size={size} color={color} />
+              ),
+            }}
+          />
+          <Tab.Screen
+            name="ApplicationsTab"
+            component={ApplicationsStackNavigator}
+            options={{
+              title: "Candidaturas",
+              tabBarIcon: ({ color, size }) => (
+                <Feather name="briefcase" size={size} color={color} />
+              ),
+            }}
+          />
+          <Tab.Screen
+            name="ProfileTab"
+            component={ProfileStackNavigator}
+            options={{
+              title: "Perfil",
+              tabBarIcon: ({ color, size }) => (
+                <Feather name="user" size={size} color={color} />
+              ),
+            }}
+          />
+        </>
+      ) : (
+        <>
+          <Tab.Screen
+            name="JobsTab"
+            component={ClientJobsStackNavigator}
+            options={{
+              title: "Minhas Vagas",
+              tabBarIcon: ({ color, size }) => (
+                <Feather name="briefcase" size={size} color={color} />
+              ),
+            }}
+          />
+          <Tab.Screen
+            name="ProfileTab"
+            component={ProfileStackNavigator}
+            options={{
+              title: "Perfil",
+              tabBarIcon: ({ color, size }) => (
+                <Feather name="user" size={size} color={color} />
+              ),
+            }}
+          />
+        </>
+      )}
     </Tab.Navigator>
   );
 }
