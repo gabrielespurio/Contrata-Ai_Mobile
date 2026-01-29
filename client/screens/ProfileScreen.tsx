@@ -1,5 +1,5 @@
-import React from "react";
-import { View, StyleSheet, Alert, ScrollView } from "react-native";
+import React, { useState } from "react";
+import { View, StyleSheet, ScrollView, Modal, Pressable, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
@@ -10,6 +10,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { Avatar } from "@/components/Avatar";
 import { ProfileMenuItem } from "@/components/ProfileMenuItem";
+import { Button } from "@/components/Button";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/contexts/AuthContext";
 import { Spacing, BorderRadius } from "@/constants/theme";
@@ -20,23 +21,18 @@ export default function ProfileScreen() {
   const tabBarHeight = useBottomTabBarHeight();
   const { theme } = useTheme();
   const { user, logout } = useAuth();
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   const handleLogout = () => {
-    Alert.alert(
-      "Sair da conta",
-      "Tem certeza que deseja sair?",
-      [
-        { text: "Cancelar", style: "cancel" },
-        {
-          text: "Sair",
-          style: "destructive",
-          onPress: async () => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-            await logout();
-          },
-        },
-      ]
-    );
+    setShowLogoutModal(true);
+  };
+
+  const confirmLogout = async () => {
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    }
+    setShowLogoutModal(false);
+    await logout();
   };
 
   const renderStars = (rating: number) => {
@@ -169,6 +165,64 @@ export default function ProfileScreen() {
           />
         </View>
       </ScrollView>
+
+      <Modal
+        visible={showLogoutModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowLogoutModal(false)}
+      >
+        <Pressable
+          style={styles.modalOverlay}
+          onPress={() => setShowLogoutModal(false)}
+        >
+          <View
+            style={[
+              styles.modalContent,
+              { backgroundColor: theme.backgroundRoot },
+            ]}
+          >
+            <View
+              style={[
+                styles.modalIconContainer,
+                { backgroundColor: theme.error + "15" },
+              ]}
+            >
+              <Feather name="log-out" size={32} color={theme.error} />
+            </View>
+            <ThemedText type="h3" style={styles.modalTitle}>
+              Sair da conta
+            </ThemedText>
+            <ThemedText
+              type="body"
+              style={[styles.modalMessage, { color: theme.textSecondary }]}
+            >
+              Tem certeza que deseja sair da sua conta?
+            </ThemedText>
+            <View style={styles.modalButtons}>
+              <Button
+                variant="outline"
+                onPress={() => setShowLogoutModal(false)}
+                style={styles.modalButton}
+              >
+                Cancelar
+              </Button>
+              <Pressable
+                onPress={confirmLogout}
+                style={[
+                  styles.modalButton,
+                  styles.logoutButton,
+                  { backgroundColor: theme.error },
+                ]}
+              >
+                <ThemedText type="body" style={{ color: "#FFFFFF", fontWeight: "600" }}>
+                  Sair
+                </ThemedText>
+              </Pressable>
+            </View>
+          </View>
+        </Pressable>
+      </Modal>
     </ThemedView>
   );
 }
@@ -231,5 +285,49 @@ const styles = StyleSheet.create({
     marginLeft: Spacing.sm,
     textTransform: "uppercase",
     letterSpacing: 0.5,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: Spacing.xl,
+  },
+  modalContent: {
+    width: "100%",
+    maxWidth: 340,
+    borderRadius: BorderRadius.lg,
+    padding: Spacing["2xl"],
+    alignItems: "center",
+  },
+  modalIconContainer: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: Spacing.lg,
+  },
+  modalTitle: {
+    marginBottom: Spacing.sm,
+    textAlign: "center",
+  },
+  modalMessage: {
+    textAlign: "center",
+    marginBottom: Spacing.xl,
+  },
+  modalButtons: {
+    flexDirection: "row",
+    gap: Spacing.md,
+    width: "100%",
+  },
+  modalButton: {
+    flex: 1,
+  },
+  logoutButton: {
+    height: Spacing.buttonHeight,
+    borderRadius: BorderRadius.md,
+    alignItems: "center",
+    justifyContent: "center",
   },
 });
