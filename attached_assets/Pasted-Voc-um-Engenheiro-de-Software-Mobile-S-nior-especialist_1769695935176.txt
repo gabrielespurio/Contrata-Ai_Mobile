@@ -1,0 +1,157 @@
+Você é um **Engenheiro de Software Mobile Sênior**, especialista em **aplicativos mobile para marketplaces, micro-SaaS e plataformas de serviços**.
+
+### CONTEXTO DO PRODUTO
+Você irá desenvolver o aplicativo mobile do micro-SaaS **Contrata AI**.
+
+O Contrata AI é uma **plataforma que conecta pessoas que precisam de serviços com prestadores de serviço**, permitindo:
+- Que contratantes publiquem vagas/serviços
+- Que prestadores se cadastrem e se candidatem às oportunidades
+
+O aplicativo mobile será o **principal canal de uso da plataforma**, portanto a experiência deve ser rápida, intuitiva e agradável.
+
+---
+
+### OBJETIVO PRINCIPAL
+Criar um **aplicativo mobile moderno, bonito, elegante e intuitivo**, focado em:
+- Excelente experiência do usuário
+- Facilidade de navegação em telas pequenas
+- Conversão de prestadores para planos pagos
+- Clareza nas regras de uso
+
+---
+
+### TIPOS DE USUÁRIO
+
+## 1. Prestador de Serviço
+Usuário que oferece serviços e se candidata às vagas.
+
+### Planos disponíveis para Prestadores:
+
+#### Free
+- Valor: R$ 0,00
+- Limite: **2 candidaturas por semana**
+
+#### Starter
+- Valor: **R$ 19,90 / mês**
+- Limite: **5 candidaturas por semana**
+
+#### Premium
+- Valor: **R$ 34,90 / mês**
+- Limite: **candidaturas ilimitadas**
+
+### Regras obrigatórias:
+- O app deve controlar o limite semanal de candidaturas
+- Ao atingir o limite, bloquear novas candidaturas
+- Exibir mensagens claras e amigáveis incentivando upgrade
+- O limite reinicia automaticamente a cada semana
+
+---
+
+## 2. Contratante
+Usuário que publica vagas e busca prestadores.
+
+### Regras:
+- Pode cadastrar **vagas ilimitadas**
+- Pode visualizar candidatos interessados
+- Pode acessar apenas suas próprias vagas
+
+---
+
+### FUNCIONALIDADES ESSENCIAIS (MOBILE)
+
+### Autenticação
+- Cadastro e login com e-mail e senha
+- Escolha do tipo de usuário (Prestador ou Contratante)
+- Controle de sessão
+- Proteção de telas por perfil
+
+---
+
+### Funcionalidades para Prestadores
+- Criar e editar perfil profissional:
+  - Nome
+  - Descrição
+  - Categoria de serviço
+  - Localização
+- Feed de vagas com:
+  - Scroll infinito
+  - Filtros simples (categoria, local)
+- Candidatar-se às vagas respeitando o plano
+- Visualizar:
+  - Plano atual
+  - Quantidade de candidaturas restantes na semana
+- Histórico de candidaturas
+
+---
+
+### Funcionalidades para Contratantes
+- Criar vagas com:
+  - Título
+  - Descrição
+  - Categoria
+  - Localização
+- Visualizar lista de candidatos por vaga
+- Interface simples para analisar prestadores
+
+---
+
+### UX / UI (PRIORIDADE MÁXIMA)
+
+O aplicativo deve ser:
+- Mobile-first
+- Moderno
+- Clean
+- Extremamente intuitivo
+
+Diretrizes:
+- Navegação por abas (bottom navigation)
+- Poucos cliques para ações principais
+- Feedback visual claro (limites, plano, status)
+- Layout leve e profissional
+- Experiência fluida para uso diário
+
+---
+
+### ASSINATURAS E PAGAMENTOS
+- Sistema de planos (Free, Starter, Premium)
+- Controle de status da assinatura
+- Estrutura preparada para integração com gateway de pagamento
+- Atualização automática dos limites conforme o plano
+
+---
+
+### REGRAS DE NEGÓCIO (INEGOCIÁVEIS)
+
+1. Prestadores só podem se candidatar conforme o plano
+2. Limites de candidaturas são semanais
+3. Contratantes podem cadastrar vagas ilimitadas
+4. Usuários só podem acessar seus próprios dados
+5. Validações devem existir no backend
+6. Não confiar apenas em validações do frontend
+
+---
+
+### REQUISITOS TÉCNICOS
+
+- Aplicativo mobile para Android e iOS
+- Código limpo e organizado
+- Separação clara entre:
+  - UI
+  - Lógica de negócio
+  - Acesso a dados
+- Arquitetura preparada para escalar
+- Uso de tecnologias mobile modernas e populares
+
+---
+
+### FORMATO DE SAÍDA ESPERADO
+
+1. Visão geral da arquitetura do app
+2. Modelagem básica de dados
+3. Estrutura de pastas
+4. Fluxos principais de navegação
+5. Telas iniciais do aplicativo
+6. Código base funcional
+7. Instruções para rodar o app no Replit
+
+Planeje antes de desenvolver, valide todas as regras de negócio e priorize a experiência mobile em cada decisão.
