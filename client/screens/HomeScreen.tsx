@@ -7,7 +7,8 @@ import {
   RefreshControl,
   Pressable,
   Image,
-  Alert,
+  Modal,
+  Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
@@ -21,10 +22,13 @@ import { JobCard } from "@/components/JobCard";
 import { CategoryCard } from "@/components/CategoryCard";
 import { ScheduledServiceCard } from "@/components/ScheduledServiceCard";
 import { SubscriptionBanner } from "@/components/SubscriptionBanner";
+import { Button } from "@/components/Button";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/contexts/AuthContext";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { mockJobs, categories, mockScheduledServices, Job } from "@/data/mockData";
+
+type ModalType = "success" | "limit" | null;
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -36,6 +40,8 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [jobs, setJobs] = useState<Job[]>(mockJobs);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [modalType, setModalType] = useState<ModalType>(null);
+  const [appliedJobTitle, setAppliedJobTitle] = useState("");
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -46,25 +52,20 @@ export default function HomeScreen() {
 
   const handleApply = async (job: Job) => {
     if (!canApply()) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Alert.alert(
-        "Limite atingido",
-        `Você atingiu o limite de candidaturas semanais do seu plano. Faça upgrade para continuar se candidatando!`,
-        [
-          { text: "Cancelar", style: "cancel" },
-          { text: "Ver planos", onPress: () => {} },
-        ]
-      );
+      if (Platform.OS !== "web") {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      }
+      setModalType("limit");
       return;
     }
 
     const success = await applyToJob();
     if (success) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      Alert.alert(
-        "Candidatura enviada!",
-        `Você se candidatou para "${job.title}". Boa sorte!`
-      );
+      if (Platform.OS !== "web") {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
+      setAppliedJobTitle(job.title);
+      setModalType("success");
     }
   };
 
@@ -248,6 +249,95 @@ export default function HomeScreen() {
         }
         showsVerticalScrollIndicator={false}
       />
+
+      <Modal
+        visible={modalType === "success"}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setModalType(null)}
+      >
+        <Pressable
+          style={styles.modalOverlay}
+          onPress={() => setModalType(null)}
+        >
+          <View
+            style={[
+              styles.modalContent,
+              { backgroundColor: theme.backgroundRoot },
+            ]}
+          >
+            <View
+              style={[
+                styles.modalIconContainer,
+                { backgroundColor: theme.success + "15" },
+              ]}
+            >
+              <Feather name="check-circle" size={40} color={theme.success} />
+            </View>
+            <ThemedText type="h3" style={styles.modalTitle}>
+              Candidatura enviada!
+            </ThemedText>
+            <ThemedText
+              type="body"
+              style={[styles.modalMessage, { color: theme.textSecondary }]}
+            >
+              Você se candidatou para "{appliedJobTitle}". Boa sorte!
+            </ThemedText>
+            <Button onPress={() => setModalType(null)} style={styles.modalButton}>
+              Entendi
+            </Button>
+          </View>
+        </Pressable>
+      </Modal>
+
+      <Modal
+        visible={modalType === "limit"}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setModalType(null)}
+      >
+        <Pressable
+          style={styles.modalOverlay}
+          onPress={() => setModalType(null)}
+        >
+          <View
+            style={[
+              styles.modalContent,
+              { backgroundColor: theme.backgroundRoot },
+            ]}
+          >
+            <View
+              style={[
+                styles.modalIconContainer,
+                { backgroundColor: theme.warning + "15" },
+              ]}
+            >
+              <Feather name="alert-triangle" size={40} color={theme.warning} />
+            </View>
+            <ThemedText type="h3" style={styles.modalTitle}>
+              Limite atingido
+            </ThemedText>
+            <ThemedText
+              type="body"
+              style={[styles.modalMessage, { color: theme.textSecondary }]}
+            >
+              Você atingiu o limite de candidaturas semanais do seu plano. Faça upgrade para continuar se candidatando!
+            </ThemedText>
+            <View style={styles.modalButtonsRow}>
+              <Button
+                variant="outline"
+                onPress={() => setModalType(null)}
+                style={styles.modalButtonHalf}
+              >
+                Fechar
+              </Button>
+              <Button onPress={() => setModalType(null)} style={styles.modalButtonHalf}>
+                Ver planos
+              </Button>
+            </View>
+          </View>
+        </Pressable>
+      </Modal>
     </ThemedView>
   );
 }
@@ -320,5 +410,46 @@ const styles = StyleSheet.create({
   emptyText: {
     textAlign: "center",
     paddingHorizontal: Spacing.xl,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: Spacing.xl,
+  },
+  modalContent: {
+    width: "100%",
+    maxWidth: 340,
+    borderRadius: BorderRadius.lg,
+    padding: Spacing["2xl"],
+    alignItems: "center",
+  },
+  modalIconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: Spacing.lg,
+  },
+  modalTitle: {
+    marginBottom: Spacing.sm,
+    textAlign: "center",
+  },
+  modalMessage: {
+    textAlign: "center",
+    marginBottom: Spacing.xl,
+  },
+  modalButton: {
+    width: "100%",
+  },
+  modalButtonsRow: {
+    flexDirection: "row",
+    gap: Spacing.md,
+    width: "100%",
+  },
+  modalButtonHalf: {
+    flex: 1,
   },
 });
